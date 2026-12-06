@@ -28,7 +28,8 @@ code gates who gets in; it can't stop a member from sharing a recording they've 
 - Sermon list with search (title, passage, date) and a year filter
 - Sticky player: resume where you left off (synced to your account), 15s back / 30s forward,
   0.75×–2× speed, lock-screen and headphone controls (Media Session API)
-- Admin page: upload (chunked, up to 500 MB), edit and delete sermons, change the access code,
+- Admin page: upload (chunked, up to 500 MB), edit and delete sermons, feature a sermon (pinned
+  with a badge atop everyone's "Not yet played" until they start it), change the access code,
   make or remove admins, remove members, and make one-time password reset links
 - Account page: change password (signs out other devices), install-app instructions, light/dark theme
 

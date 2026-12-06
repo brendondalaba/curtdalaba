@@ -44,6 +44,21 @@ import { buttonPrimary, inputClass, labelClass } from "@/lib/ui";
       class={inputClass}
     />
   </div>
+  <div class="flex items-start gap-3 sm:col-span-2">
+    <input
+      id="upload-featured"
+      name="featured"
+      type="checkbox"
+      aria-describedby="upload-featured-hint"
+      class="mt-0.5 size-4 shrink-0 accent-primary"
+    />
+    <div class="flex flex-col gap-1">
+      <label for="upload-featured" class={labelClass}>Featured</label>
+      <p id="upload-featured-hint" class="text-muted-foreground text-sm">
+        Pins it to the top of everyone's “Not yet played” list with a badge.
+      </p>
+    </div>
+  </div>
   <div class="flex flex-col gap-3 sm:col-span-2">
     <progress
       data-upload-progress
@@ -95,6 +110,7 @@ import { buttonPrimary, inputClass, labelClass } from "@/lib/ui";
         file,
         title: String(data.get("title") ?? ""),
         scripture: String(data.get("scripture") ?? ""),
+        featured: data.get("featured") === "on",
         onProgress: fraction => {
           progress.value = Math.round(fraction * 100);
           status.textContent = `Uploading… ${Math.round(fraction * 100)}%`;

@@ -21,13 +21,15 @@ export type SermonRow = {
   audio_content_type: string;
   audio_size_bytes: number | null;
   duration_seconds: number | null;
+  /** Pinned to the top of "Not yet played" for members who haven't started it. */
+  featured: 0 | 1;
   created_at: string;
   created_by: string | null;
 };
 
 export type SermonListItem = Pick<
   SermonRow,
-  "id" | "title" | "scripture" | "preached_on" | "duration_seconds"
+  "id" | "title" | "scripture" | "preached_on" | "duration_seconds" | "featured"
 >;
 
 export type ProgressRow = {

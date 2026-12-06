@@ -43,14 +43,15 @@ async function handle(form: FormData): Promise<string | null> {
   if (intent === "update-sermon") {
     const title = formString(form, "title");
     const scripture = formString(form, "scripture");
+    const featured = formString(form, "featured") === "on" ? 1 : 0;
     if (!isUuid(id)) throw new AdminError("Unknown sermon.");
     if (!title || title.length > 200) throw new AdminError("Add a title.");
     if (scripture.length > 200) throw new AdminError("Scripture is too long.");
     await db
       .prepare(
-        "update sermons set title = ?, scripture = ? where id = ?"
+        "update sermons set title = ?, scripture = ?, featured = ? where id = ?"
       )
-      .bind(title, scripture || null, id)
+      .bind(title, scripture || null, featured, id)
       .run();
     return "saved";
   }
@@ -135,7 +136,7 @@ const notice = NOTICES[Astro.url.searchParams.get("notice") ?? ""] ?? null;
 
 const [sermonResult, memberResult, settingsResult] = await db.batch([
   db.prepare(
-    `select id, title, scripture, preached_on, duration_seconds from sermons
+    `select id, title, scripture, preached_on, duration_seconds, featured from sermons
       order by preached_on desc, created_at desc`
   ),
   db.prepare(
@@ -257,7 +258,14 @@ const joined = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
               <details class="group">
                 <summary class="flex cursor-pointer list-none items-start justify-between gap-4 rounded-md">
                   <span class="min-w-0">
-                    <span class="block font-medium">{sermon.title}</span>
+                    <span class="block font-medium">
+                      {sermon.title}
+                      {sermon.featured === 1 && (
+                        <span class="ml-2 rounded-full bg-accent px-2 py-0.5 font-medium text-accent-foreground text-xs">
+                          Featured
+                        </span>
+                      )}
+                    </span>
                     <span class="block text-muted-foreground text-sm">
                       {[
                         sermon.scripture,
@@ -305,6 +313,27 @@ const joined = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
                       autocomplete="off"
                       class={inputClass}
                     />
+                  </div>
+                  <div class="flex items-start gap-3 sm:col-span-2">
+                    <input
+                      id={`featured-${sermon.id}`}
+                      name="featured"
+                      type="checkbox"
+                      checked={sermon.featured === 1}
+                      aria-describedby={`featured-hint-${sermon.id}`}
+                      class="mt-0.5 size-4 shrink-0 accent-primary"
+                    />
+                    <div class="flex flex-col gap-1">
+                      <label for={`featured-${sermon.id}`} class={labelClass}>
+                        Featured
+                      </label>
+                      <p
+                        id={`featured-hint-${sermon.id}`}
+                        class="text-muted-foreground text-sm"
+                      >
+                        Pinned to the top of “Not yet played” with a badge.
+                      </p>
+                    </div>
                   </div>
                   <div class="flex flex-wrap gap-3 sm:col-span-2">
                     <button

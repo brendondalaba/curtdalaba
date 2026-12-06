@@ -19,7 +19,7 @@ let error = false;
 try {
   const [sermonResult, progressResult] = await env.DB.batch([
     env.DB.prepare(
-      `select id, title, scripture, preached_on, duration_seconds from sermons
+      `select id, title, scripture, preached_on, duration_seconds, featured from sermons
         order by preached_on desc, created_at desc`
     ),
     env.DB.prepare(
@@ -53,6 +53,7 @@ const list = sermons.map((sermon, order) => {
     date,
     order,
     favorite: saved?.favorite === 1,
+    featured: sermon.featured === 1,
     listenedAt: saved?.updated_at ?? "",
     year: sermon.preached_on.slice(0, 4),
     duration,
@@ -78,9 +79,11 @@ const list = sermons.map((sermon, order) => {
 const inProgress = list
   .filter(sermon => !sermon.completed && sermon.position > 0)
   .sort((a, b) => b.listenedAt.localeCompare(a.listenedAt));
-const unplayed = list.filter(
-  sermon => !sermon.completed && sermon.position <= 0
-);
+// Featured first; otherwise newest first. Once a member starts a featured
+// sermon it sorts like any other in Continue listening and Played.
+const unplayed = list
+  .filter(sermon => !sermon.completed && sermon.position <= 0)
+  .sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
 // Favorites first; otherwise newest first, as in the full list.
 const played = list
   .filter(sermon => sermon.completed)
@@ -187,6 +190,7 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
               data-position={sermon.position}
               data-completed={String(sermon.completed)}
               data-favorite={String(sermon.favorite)}
+              data-featured={String(sermon.featured)}
               data-order={sermon.order}
               data-state={section.id}
               data-search={sermon.search}
@@ -221,8 +225,18 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
                   </span>
                 </span>
                 <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span class="truncate font-medium text-sm group-data-active:text-primary">
-                    {sermon.title}
+                  <span class="flex min-w-0 items-center gap-2">
+                    <span class="truncate font-medium text-sm group-data-active:text-primary">
+                      {sermon.title}
+                    </span>
+                    {sermon.featured && (
+                      <span
+                        data-featured-badge
+                        class="hidden shrink-0 rounded-full bg-accent px-2 py-0.5 font-medium text-accent-foreground text-xs group-data-[state=unplayed]:inline-flex"
+                      >
+                        Featured
+                      </span>
+                    )}
                   </span>
                   <span class="flex min-w-0 items-center gap-1.5 text-muted-foreground text-xs">
                     <span class="truncate">
@@ -472,6 +486,16 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
 
   const listOrder = (row: HTMLElement) => Number(row.dataset.order ?? 0);
 
+  /** Featured first, then the original (newest first) order. */
+  function placeInUnplayed(item: HTMLElement) {
+    if (!unplayedList) return;
+    placeByRank(
+      unplayedList,
+      item,
+      row => (row.dataset.featured === "true" ? 0 : 1e6) + listOrder(row)
+    );
+  }
+
   /** Favorites first, then the original (newest first) order. */
   function placeInPlayed(item: HTMLElement) {
     if (!playedList) return;
@@ -528,7 +552,10 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
           : "";
     }
     if (isInProgress) list.insertBefore(item, list.firstChild);
-    else placeByRank(list, item, listOrder);
+    else placeInUnplayed(item);
+    // Back in Not yet played, a featured sermon is pinned and badged again.
+    const badge = item.querySelector<HTMLElement>("[data-featured-badge]");
+    if (badge) badge.hidden = isInProgress;
     renderSections();
   });
 
@@ -554,6 +581,18 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
         if (!response.ok) apply(!favorite);
       })
       .catch(() => apply(!favorite));
+  });
+
+  // A featured sermon loses its badge once the member starts it. It stays in
+  // place until reload, then sorts with the rest in Continue listening.
+  document.addEventListener("click", event => {
+    const button = (event.target as Element | null)?.closest<HTMLElement>(
+      "[data-play-sermon]"
+    );
+    const badge = button
+      ?.closest<HTMLElement>("[data-sermon-id]")
+      ?.querySelector<HTMLElement>("[data-featured-badge]");
+    if (badge) badge.hidden = true;
   });
 
   form?.addEventListener("input", applyFilter);

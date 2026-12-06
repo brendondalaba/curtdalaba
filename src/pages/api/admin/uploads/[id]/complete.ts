@@ -28,6 +28,7 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
   const scripture =
     typeof body?.scripture === "string" ? body.scripture.trim() : "";
   const preachedOn = uploadDate(body?.uploadedOn);
+  const featured = body?.featured === true ? 1 : 0;
   const duration = body?.durationSeconds;
   const uploadId = body?.uploadId;
   const parts = body?.parts;
@@ -51,8 +52,8 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
   try {
     await env.DB.prepare(
       `insert into sermons (id, title, scripture, preached_on, audio_content_type,
-         audio_size_bytes, duration_seconds, created_by)
-       values (?, ?, ?, ?, ?, ?, ?, ?)`
+         audio_size_bytes, duration_seconds, featured, created_by)
+       values (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
       .bind(
         params.id,
@@ -66,6 +67,7 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
           duration >= 0
           ? Math.round(duration)
           : null,
+        featured,
         locals.user?.id ?? null
       )
       .run();

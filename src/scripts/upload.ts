@@ -4,6 +4,7 @@ type UploadInput = {
   file: File;
   title: string;
   scripture: string;
+  featured: boolean;
   onProgress: (fraction: number) => void;
 };
 
@@ -122,6 +123,7 @@ export async function uploadSermon(input: UploadInput) {
       parts,
       title: input.title,
       scripture: input.scripture,
+      featured: input.featured,
       // The list shows the upload date; send today as the admin sees it.
       uploadedOn: localDate(),
       durationSeconds,
