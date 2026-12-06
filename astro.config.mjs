@@ -9,7 +9,7 @@ export default defineConfig({
   // Every page is per-user and behind a login, so nothing is prerendered.
   output: "server",
   adapter: cloudflare({ imageService: "passthrough" }),
-  // Auth state lives in Supabase cookies; Astro sessions (and their KV binding) aren't needed.
+  // Sign-in sessions are our own, in D1 (src/lib/session.ts); Astro sessions (and their KV binding) aren't needed.
   session: false,
   vite: {
     plugins: [tailwindcss()],

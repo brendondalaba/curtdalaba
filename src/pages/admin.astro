@@ -57,8 +57,10 @@ async function handle(form: FormData): Promise<string | null> {
 
   if (intent === "delete-sermon") {
     if (!isUuid(id)) throw new AdminError("Unknown sermon.");
-    await db.prepare("delete from sermons where id = ?").bind(id).run();
+    // Audio first: if the row delete then fails, the sermon stays listed and
+    // deleting again finishes the job, instead of leaving an unseen file in R2.
     await env.SERMONS_BUCKET.delete(sermonAudioKey(id));
+    await db.prepare("delete from sermons where id = ?").bind(id).run();
     return "deleted";
   }
 
