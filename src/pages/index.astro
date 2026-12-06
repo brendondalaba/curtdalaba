@@ -300,6 +300,27 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
                   <path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.5Z" />
                 </svg>
               </button>
+              <button
+                type="button"
+                data-mark-unplayed
+                aria-label={`Mark "${sermon.title}" as not played`}
+                title="Mark as not played"
+                class="mr-1 hidden size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-accent-foreground group-data-[state=played]:inline-flex"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="size-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 14 4 9l5-5" />
+                  <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+                </svg>
+              </button>
             </li>
           ))}
         </ul>
@@ -364,6 +385,9 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
   );
   const continueList = document.querySelector<HTMLElement>(
     '[data-sermon-list="continue"]'
+  );
+  const unplayedList = document.querySelector<HTMLElement>(
+    '[data-sermon-list="unplayed"]'
   );
   const toast = document.querySelector<HTMLElement>("[data-undo-toast]");
   const toastMessage = toast?.querySelector<HTMLElement>("[data-undo-message]");
@@ -434,16 +458,28 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
     if (empty && items.length > 0) empty.hidden = shown > 0;
   }
 
+  /** Inserts the row before the first row that ranks after it. */
+  function placeByRank(
+    list: HTMLElement,
+    item: HTMLElement,
+    rank: (row: HTMLElement) => number
+  ) {
+    const before = [
+      ...list.querySelectorAll<HTMLElement>("[data-sermon-id]"),
+    ].find(row => row !== item && rank(row) > rank(item));
+    list.insertBefore(item, before ?? null);
+  }
+
+  const listOrder = (row: HTMLElement) => Number(row.dataset.order ?? 0);
+
   /** Favorites first, then the original (newest first) order. */
   function placeInPlayed(item: HTMLElement) {
     if (!playedList) return;
-    const rank = (row: HTMLElement) =>
-      (row.dataset.favorite === "true" ? 0 : 1e6) +
-      Number(row.dataset.order ?? 0);
-    const before = [
-      ...playedList.querySelectorAll<HTMLElement>("[data-sermon-id]"),
-    ].find(row => row !== item && rank(row) > rank(item));
-    playedList.insertBefore(item, before ?? null);
+    placeByRank(
+      playedList,
+      item,
+      row => (row.dataset.favorite === "true" ? 0 : 1e6) + listOrder(row)
+    );
   }
 
   // Sent by the player when a sermon ends or is marked as played.
@@ -465,17 +501,20 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
     if (undo) showUndo(item.dataset.title ?? "Sermon", undo);
   });
 
-  // Undo puts the row back on top of Continue listening where it left off.
+  // Undo puts the row back on top of Continue listening where it left off;
+  // "Mark as not played" (position 0) returns it to Not yet played, in order.
   document.addEventListener("sermon:unplayed", event => {
     const { id, position } = (
       event as CustomEvent<{ id: string; position: number }>
     ).detail;
     const item = findItem(id);
-    if (!item || !continueList) return;
+    const isInProgress = position > 0;
+    const list = isInProgress ? continueList : unplayedList;
+    if (!item || !list) return;
     const duration = Number(item.dataset.duration) || 0;
     item.dataset.completed = "false";
     item.dataset.position = String(position);
-    item.dataset.state = "continue";
+    item.dataset.state = isInProgress ? "continue" : "unplayed";
     const bar = item.querySelector<HTMLElement>("[data-progress-bar]");
     const label = item.querySelector<HTMLElement>("[data-progress-label]");
     if (bar) {
@@ -488,7 +527,8 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
           ? `${formatDuration(duration - position)} left`
           : "";
     }
-    continueList.insertBefore(item, continueList.firstChild);
+    if (isInProgress) list.insertBefore(item, list.firstChild);
+    else placeByRank(list, item, listOrder);
     renderSections();
   });
 

@@ -341,6 +341,23 @@ export function initPlayer() {
     });
   }
 
+  /** Clears a played sermon so it's listed under "Not yet played" again. */
+  function markUnplayed(item: HTMLElement) {
+    const id = item.dataset.sermonId ?? "";
+    if (track?.id === id) {
+      track.position = 0;
+      track.completed = false;
+      // After it ends, currentTime sits at the end and `ended` stays true, so
+      // backgrounding the app would save it as played again. Rewind unless
+      // it's being replayed right now.
+      if (audio.paused) audio.currentTime = 0;
+    }
+    postProgress(id, 0, false);
+    document.dispatchEvent(
+      new CustomEvent("sermon:unplayed", { detail: { id, position: 0 } })
+    );
+  }
+
   // Sermon list: tapping a row plays it, or toggles if it's already loaded.
   document.addEventListener("click", event => {
     const target = event.target as Element | null;
@@ -348,6 +365,12 @@ export function initPlayer() {
     const markItem = markButton?.closest<HTMLElement>("[data-sermon-id]");
     if (markItem) {
       markPlayed(markItem);
+      return;
+    }
+    const unplayButton = target?.closest<HTMLElement>("[data-mark-unplayed]");
+    const unplayItem = unplayButton?.closest<HTMLElement>("[data-sermon-id]");
+    if (unplayItem) {
+      markUnplayed(unplayItem);
       return;
     }
     const button = target?.closest<HTMLElement>("[data-play-sermon]");
