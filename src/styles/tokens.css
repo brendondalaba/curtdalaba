@@ -1,13 +1,19 @@
 /*
- * bd design tokens: the only place colors, fonts and radii are defined.
+ * bd design tokens, client layer: the colors that change per project.
+ * The bd look itself (type, shape, borders, motion, details) lives in signature.css
+ * and stays the same everywhere.
+ *
+ * To re-skin a project:
+ *   1. Set --brand-hue to the client's brand hue (oklch h, 0-360). Primary, ring and
+ *      accent take it, and the neutrals pick up a faint tint of it too.
+ *   2. Run the contrast check. Some hues (yellow, cyan) need a darker --primary.
+ *   3. Optionally swap the body font (--bd-font-sans). Keep the bd display font.
+ *
  * Components use role utilities (bg-primary, text-muted-foreground, border-border, ...),
  * never raw hex values or Tailwind palette colors (bg-blue-600).
  *
- * Sizing follows shadcn/ui: compact controls (h-9), text-sm UI text, radii from --radius.
- *
- * Each color is light-dark(<light>, <dark>). To re-skin a project, change the values
- * here and nothing else. Every pair listed in docs/DESIGN.md meets WCAG AA; re-check
- * contrast when you change them.
+ * Each color is light-dark(<light>, <dark>). Every pair listed in docs/DESIGN.md meets
+ * WCAG AA; re-check contrast when you change them.
  *
  * Theme: follows the OS by default. data-theme="light" | "dark" on <html>
  * (set by the theme toggle) overrides it.
@@ -16,32 +22,46 @@
 :root {
   color-scheme: light dark;
 
-  --background: light-dark(oklch(0.99 0.002 255), oklch(0.17 0.01 255));
-  --foreground: light-dark(oklch(0.21 0.015 255), oklch(0.95 0.005 255));
-  --surface: light-dark(oklch(1 0 0), oklch(0.21 0.012 255));
+  /* The client's brand hue. Everything below is derived from it. */
+  --brand-hue: 255;
+
+  /* Neutrals: tinted toward the brand, chroma kept low so grays stay gray. */
+  --background: light-dark(oklch(0.99 0.004 var(--brand-hue)), oklch(0.16 0.012 var(--brand-hue)));
+  --foreground: light-dark(oklch(0.2 0.02 var(--brand-hue)), oklch(0.96 0.006 var(--brand-hue)));
+  --surface: light-dark(oklch(1 0 0), oklch(0.2 0.014 var(--brand-hue)));
   --surface-foreground: var(--foreground);
-  --muted: light-dark(oklch(0.965 0.005 255), oklch(0.23 0.012 255));
-  --muted-foreground: light-dark(oklch(0.5 0.015 255), oklch(0.72 0.015 255));
-  --border: light-dark(oklch(0.91 0.007 255), oklch(0.3 0.012 255));
-  --input: light-dark(oklch(0.64 0.015 255), oklch(0.52 0.015 255));
-  --ring: light-dark(oklch(0.58 0.16 255), oklch(0.72 0.14 255));
+  --muted: light-dark(oklch(0.96 0.008 var(--brand-hue)), oklch(0.23 0.014 var(--brand-hue)));
+  --muted-foreground: light-dark(
+    oklch(0.49 0.02 var(--brand-hue)),
+    oklch(0.73 0.018 var(--brand-hue))
+  );
+  --border: light-dark(oklch(0.86 0.014 var(--brand-hue)), oklch(0.34 0.018 var(--brand-hue)));
+  --input: light-dark(oklch(0.62 0.02 var(--brand-hue)), oklch(0.54 0.02 var(--brand-hue)));
+  --ring: light-dark(oklch(0.55 0.17 var(--brand-hue)), oklch(0.72 0.14 var(--brand-hue)));
 
-  --primary: light-dark(oklch(0.53 0.17 255), oklch(0.72 0.14 255));
-  --primary-foreground: light-dark(oklch(0.985 0.005 255), oklch(0.18 0.03 255));
-  --secondary: light-dark(oklch(0.95 0.01 255), oklch(0.27 0.015 255));
-  --secondary-foreground: light-dark(oklch(0.25 0.02 255), oklch(0.92 0.008 255));
-  --accent: light-dark(oklch(0.95 0.022 255), oklch(0.28 0.05 255));
-  --accent-foreground: light-dark(oklch(0.4 0.11 255), oklch(0.86 0.06 255));
+  --primary: light-dark(oklch(0.53 0.17 var(--brand-hue)), oklch(0.72 0.14 var(--brand-hue)));
+  --primary-foreground: light-dark(
+    oklch(0.985 0.005 var(--brand-hue)),
+    oklch(0.18 0.03 var(--brand-hue))
+  );
+  --secondary: light-dark(oklch(0.95 0.012 var(--brand-hue)), oklch(0.27 0.018 var(--brand-hue)));
+  --secondary-foreground: light-dark(
+    oklch(0.25 0.025 var(--brand-hue)),
+    oklch(0.92 0.01 var(--brand-hue))
+  );
+  --accent: light-dark(oklch(0.95 0.025 var(--brand-hue)), oklch(0.28 0.05 var(--brand-hue)));
+  --accent-foreground: light-dark(
+    oklch(0.4 0.11 var(--brand-hue)),
+    oklch(0.86 0.06 var(--brand-hue))
+  );
 
+  /* Status colors keep their own hues on every project. */
   --success: light-dark(oklch(0.52 0.12 155), oklch(0.72 0.14 155));
-  --success-foreground: light-dark(oklch(0.985 0.005 255), oklch(0.18 0.03 155));
+  --success-foreground: light-dark(oklch(0.985 0.005 155), oklch(0.18 0.03 155));
   --warning: light-dark(oklch(0.75 0.15 70), oklch(0.8 0.14 75));
   --warning-foreground: light-dark(oklch(0.25 0.05 60), oklch(0.22 0.05 60));
   --danger: light-dark(oklch(0.55 0.2 25), oklch(0.7 0.17 25));
-  --danger-foreground: light-dark(oklch(0.985 0.005 255), oklch(0.18 0.03 25));
-
-  /* Base corner radius; the rounded-* scale below is derived from it. */
-  --radius: 0.625rem;
+  --danger-foreground: light-dark(oklch(0.985 0.005 25), oklch(0.18 0.03 25));
 }
 
 :root[data-theme="light"] {
@@ -86,33 +106,4 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-danger: var(--danger);
   --color-danger-foreground: var(--danger-foreground);
-
-  /* Each framework sets --bd-font-sans / --bd-font-mono when it loads the font files. */
-  --font-sans: var(--bd-font-sans, ui-sans-serif), system-ui, sans-serif;
-  --font-mono: var(--bd-font-mono, ui-monospace), "SFMono-Regular", monospace;
-}
-
-@theme inline {
-  --radius-sm: calc(var(--radius) - 4px); /* 6px: badges, small controls */
-  --radius-md: calc(var(--radius) - 2px); /* 8px: buttons, inputs */
-  --radius-lg: var(--radius); /* 10px: alerts, popovers */
-  --radius-xl: calc(var(--radius) + 4px); /* 14px: cards, dialogs */
-}
-
-@layer base {
-  html {
-    @apply bg-background font-sans text-foreground antialiased;
-  }
-
-  ::selection {
-    @apply bg-primary text-primary-foreground;
-  }
-
-  :focus-visible {
-    @apply outline-2 outline-offset-2 outline-ring;
-  }
-
-  * {
-    @apply border-border;
-  }
 }

@@ -1,4 +1,5 @@
 ---
+import BdMark from "@/components/BdMark.astro";
 import Logo from "@/components/Logo.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
@@ -28,7 +29,7 @@ const links: { href: string; label: string; icon?: "account" }[] = [
     >
       <a
         href="/"
-        class="flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold"
+        class="flex shrink-0 items-center gap-2.5 whitespace-nowrap font-display font-semibold tracking-tight"
       >
         <Logo class="size-8 shrink-0" />
         <span>Curt Dalaba</span>
@@ -44,7 +45,7 @@ const links: { href: string; label: string; icon?: "account" }[] = [
                   aria-label={link.icon ? link.label : undefined}
                   title={link.icon ? link.label : undefined}
                   class:list={[
-                    "inline-flex h-9 items-center justify-center whitespace-nowrap rounded-md font-medium text-muted-foreground text-sm transition-colors duration-150 hover:bg-accent hover:text-accent-foreground aria-[current=page]:text-foreground",
+                    "inline-flex h-9 items-center justify-center whitespace-nowrap rounded-md font-medium text-muted-foreground text-sm press hover:bg-accent hover:text-accent-foreground aria-[current=page]:text-foreground",
                     link.icon ? "w-9" : "px-1.5 sm:px-3",
                   ]}
                 >
@@ -74,16 +75,17 @@ const links: { href: string; label: string; icon?: "account" }[] = [
       </nav>
     </div>
   </header>
-  <main
-    class:list={[
-      "mx-auto w-full max-w-3xl flex-1 px-4 pt-8 sm:px-6 sm:pt-12",
-      // Clears the fixed player; player.ts keeps --player-height current.
-      hasPlayer
-        ? "pb-[calc(var(--player-height,0px)+4rem)]"
-        : "pb-8 sm:pb-12",
-    ]}
-  >
+  <main class="mx-auto w-full max-w-3xl flex-1 px-4 pt-8 pb-12 sm:px-6 sm:pt-12">
     <slot />
   </main>
+  <footer
+    class:list={[
+      "mx-auto w-full max-w-3xl px-4 pt-6 sm:px-6",
+      // Clears the fixed player; player.ts keeps --player-height current.
+      hasPlayer ? "pb-[calc(var(--player-height,0px)+1.5rem)]" : "pb-6",
+    ]}
+  >
+    <BdMark />
+  </footer>
   <slot name="after" />
 </BaseLayout>

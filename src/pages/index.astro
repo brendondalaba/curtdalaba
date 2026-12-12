@@ -104,11 +104,11 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
 ---
 
 <AppLayout title="Sermons" hasPlayer>
-  <div class="flex flex-col gap-2">
-    <h1 class="font-semibold text-2xl tracking-tight">Sermons</h1>
-    <p class="text-muted-foreground">
+  <div class="flex flex-col gap-3">
+    <p class="eyebrow">
       {list.length === 1 ? "1 recording" : `${list.length} recordings`}
     </p>
+    <h1 class="font-semibold text-3xl">Sermons</h1>
   </div>
 
   {
@@ -170,6 +170,7 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
   }
 
   {
+    
     sections.map(section => (
       <section
         aria-labelledby={`${section.id}-heading`}
@@ -177,7 +178,7 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
         class="mt-8 flex flex-col gap-2"
         data-sermon-section={section.id}
       >
-        <h2 id={`${section.id}-heading`} class="font-semibold text-lg tracking-tight">
+        <h2 id={`${section.id}-heading`} class="font-semibold text-xl">
           {section.heading}
         </h2>
         <ul class="-mx-2 flex flex-col" data-sermon-list={section.id}>
@@ -232,7 +233,7 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
                     {sermon.featured && (
                       <span
                         data-featured-badge
-                        class="hidden shrink-0 rounded-full bg-accent px-2 py-0.5 font-medium text-accent-foreground text-xs group-data-[state=unplayed]:inline-flex"
+                        class="hidden shrink-0 rounded-md bg-accent px-2 py-0.5 font-medium text-accent-foreground text-xs group-data-[state=unplayed]:inline-flex"
                       >
                         Featured
                       </span>
@@ -280,7 +281,7 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
                 data-mark-played
                 aria-label={`Mark "${sermon.title}" as played`}
                 title="Mark as played"
-                class="mr-1 hidden size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-accent-foreground group-data-[state=continue]:inline-flex"
+                class="press mr-1 hidden size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground group-data-[state=continue]:inline-flex"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -301,7 +302,7 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
                 aria-label={`Favorite "${sermon.title}"`}
                 aria-pressed={sermon.favorite ? "true" : "false"}
                 title="Favorite"
-                class="mr-1 hidden size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-accent-foreground aria-pressed:text-primary group-data-[state=played]:inline-flex"
+                class="press mr-1 hidden size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground aria-pressed:text-primary group-data-[state=played]:inline-flex"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -319,7 +320,7 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
                 data-mark-unplayed
                 aria-label={`Mark "${sermon.title}" as not played`}
                 title="Mark as not played"
-                class="mr-1 hidden size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-accent-foreground group-data-[state=played]:inline-flex"
+                class="press mr-1 hidden size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground group-data-[state=played]:inline-flex"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -352,7 +353,7 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
         isAdmin ? (
           <>
             No sermons yet.{" "}
-            <a href="/admin" class="font-medium text-primary hover:underline">
+            <a href="/admin" class="link">
               Upload the first one
             </a>
             .
@@ -370,13 +371,13 @@ const passwordUpdated = Astro.url.searchParams.get("password") === "updated";
     data-undo-toast
     role="status"
     hidden
-    class="fixed inset-x-0 z-30 mx-auto w-fit max-w-[calc(100%-2rem)] items-center gap-3 rounded-lg bg-foreground py-2 pr-2 pl-4 text-background text-sm shadow-lg [&:not([hidden])]:flex"
+    class="fixed inset-x-0 z-30 mx-auto w-fit max-w-[calc(100%-2rem)] items-center gap-3 rounded-lg border bg-surface py-2 pr-2 pl-4 text-sm text-surface-foreground [&:not([hidden])]:flex"
   >
     <span data-undo-message class="truncate"></span>
     <button
       type="button"
       data-undo-button
-      class="inline-flex h-9 shrink-0 items-center rounded-md px-3 font-semibold transition-opacity duration-150 hover:opacity-80"
+      class="press inline-flex h-9 shrink-0 items-center rounded-md px-3 font-semibold text-primary hover:bg-accent hover:text-accent-foreground"
     >
       Undo
     </button>

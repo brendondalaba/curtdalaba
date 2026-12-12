@@ -1,6 +1,12 @@
 # Design system
 
-A neutral base meant to be re-skinned per project. All values live in `src/styles/tokens.css`.
+Two layers, so every project wears the client's brand but still reads as a bd build:
+
+- **Client layer, `src/styles/tokens.css`:** colors. One `--brand-hue` drives primary, ring, accent and a faint tint
+  in the neutrals. Change this per project.
+- **Signature layer, `src/styles/signature.css`:** the bd look. Mono display headings, soft radii, 1.5px borders,
+  flat depth, spring motion, and the detail utilities (`eyebrow`, `section-num`, `link`, `press`, `ticks`). Same on
+  every project.
 
 ## Rules
 
@@ -12,7 +18,7 @@ A neutral base meant to be re-skinned per project. All values live in `src/style
 3. **Pair every fill with its `-foreground`:** text on `bg-primary` is `text-primary-foreground`, on `bg-danger` it's
    `text-danger-foreground`.
 4. **To re-skin a project, edit `tokens.css` only.** If you're tempted to override a color in a component, the
-   token set is missing something.
+   token set is missing something. Leave `signature.css` alone; it's what makes the work recognisably yours.
 
 ## Color roles
 
@@ -29,26 +35,26 @@ A neutral base meant to be re-skinned per project. All values live in `src/style
 | `accent` / `accent-foreground` | Hover/selected backgrounds, highlights, badges |
 | `success` / `warning` / `danger` (+ `-foreground`) | Status messages, validation, destructive actions |
 
-The default palette is a cool neutral gray with a blue primary (hue 255). Checked contrast (WCAG 2.x):
+The default palette is a blue primary (`--brand-hue: 255`) with neutrals tinted toward it. Checked contrast (WCAG 2.x):
 
 <!-- contrast:start -->
 | Pair | Light | Dark |
 | --- | --- | --- |
-| foreground on background | 17.20 | 16.52 |
-| foreground on surface | 17.66 | 15.29 |
-| muted-foreground on background | 5.81 | 7.66 |
-| muted-foreground on muted | 5.41 | 6.80 |
-| muted-foreground on surface | 5.97 | 7.10 |
+| foreground on background | 17.53 | 17.24 |
+| foreground on surface | 18.03 | 16.16 |
+| muted-foreground on background | 6.09 | 8.06 |
+| muted-foreground on muted | 5.57 | 7.03 |
+| muted-foreground on surface | 6.26 | 7.55 |
 | primary-foreground on primary | 5.10 | 7.57 |
-| primary (as link text) on background | 5.19 | 7.68 |
-| secondary-foreground on secondary | 13.86 | 11.87 |
-| accent-foreground on accent | 8.09 | 9.55 |
-| success-foreground on success | 4.99 | 8.02 |
+| primary (as link text) on background | 5.18 | 7.80 |
+| secondary-foreground on secondary | 13.83 | 11.87 |
+| accent-foreground on accent | 8.08 | 9.55 |
+| success-foreground on success | 5.01 | 8.02 |
 | warning-foreground on warning | 7.06 | 9.14 |
 | danger-foreground on danger | 5.15 | 6.58 |
-| danger (as error text) on background | 5.24 | 6.63 |
-| input border on background | 3.26 | 3.48 |
-| focus ring on background | 4.20 | 7.68 |
+| danger (as error text) on background | 5.23 | 6.73 |
+| input border on background | 3.54 | 3.80 |
+| focus ring on background | 4.78 | 7.80 |
 <!-- contrast:end -->
 
 Text needs ≥ 4.5, borders and focus rings ≥ 3. Don't edit this table by hand: `npm run contrast -- --write`
@@ -57,28 +63,35 @@ regenerates it. The pairs it checks are listed in `scripts/lib/contrast-pairs.js
 
 ### Re-skinning quickly
 
-Most projects only need a new brand hue. In `tokens.css`, change the hue (the last number, `255`) on `primary`,
-`ring` and `accent*` to the brand's hue, then adjust lightness until the contrast check passes. Tint the neutrals by
-changing their hue too, keeping chroma ≤ 0.015 so grays stay gray.
+1. Set `--brand-hue` in `tokens.css` to the client's brand hue (the `h` of their color in oklch; any color picker
+   that shows oklch gives it).
+2. Run the contrast check. Most hues pass as is. Cyan and teal (about 180 to 210) need the light `--primary`,
+   `--ring` and `--accent-foreground` a little darker: lower their first number until it passes.
+3. If the brand needs a set primary color rather than just its hue, replace `--primary` with the exact value and keep
+   `--brand-hue` for the rest.
 
 ## Typography
 
-- **Sans:** Inter (variable). **Mono:** JetBrains Mono (variable). Swap them per project by changing the font import;
-  the tokens read `--bd-font-sans` / `--bd-font-mono`.
-- Use Tailwind's type scale. Sizing follows shadcn/ui: compact, with `text-sm` as the default for anything inside
-  the UI (controls, cards, tables, menus). Save `text-base` for long-form reading.
+- **Display (signature):** JetBrains Mono, for headings `h1` to `h4` (applied by default) and anything with
+  `font-display`. Keep it on every project; it's the strongest part of the bd look.
+- **Sans:** Inter (variable), for body and UI text. This is the one you can swap for a client's font
+  (`--bd-font-sans`). **Mono:** JetBrains Mono, for code, eyebrows and section numbers.
+- Precise in the UI, bold in the hero: UI stays compact (`text-sm`), while the display line goes big and heavy.
 
 | Role | Classes |
 | --- | --- |
-| Display / hero | `text-4xl font-semibold tracking-tight text-balance lg:text-5xl` |
-| Page title (h1) | `text-2xl font-semibold tracking-tight` |
-| Section (h2) | `text-xl font-semibold tracking-tight` |
+| Display / hero | `text-5xl font-bold tracking-tighter text-balance sm:text-6xl lg:text-7xl` |
+| Page title (h1) | `text-3xl font-semibold` |
+| Section (h2) | `text-xl font-semibold` |
 | Card title (h3) | `font-semibold leading-none` |
+| Eyebrow | `eyebrow` (mono, uppercase, brand color) above a heading |
 | UI text | `text-sm` |
 | Prose | `text-base leading-7` |
 | Description | `text-sm text-muted-foreground` |
 | Label | `text-sm font-medium leading-none` |
 | Fine print | `text-xs text-muted-foreground` |
+
+Headings get the display font and `tracking-tight` from `signature.css`, so the classes above don't repeat them.
 
 - Keep body text to `max-w-prose` (~65 characters per line).
 
@@ -105,18 +118,32 @@ Inputs use `text-base md:text-sm`: 16px on phones stops iOS from zooming in on f
 
 ## Shape & depth
 
-- One base radius, `--radius` in `tokens.css` (0.625rem), drives the scale: `rounded-sm` 6px, `rounded-md` 8px,
-  `rounded-lg` 10px, `rounded-xl` 14px. Change `--radius` to make a project rounder or sharper.
+- **Soft corners.** `--radius` is 1rem: `rounded-sm` 8px, `rounded-md` 12px, `rounded-lg` 16px, `rounded-xl` 20px.
 - `rounded-md` for buttons, inputs and badges; `rounded-lg` for alerts and popovers; `rounded-xl` for cards and
   dialogs; `rounded-full` for avatars and pills.
-- Prefer a `border` over a shadow. Use `shadow-sm` at most for floating elements (menus, dialogs).
+- **Borders that read.** `border` is 1.5px (`--default-border-width`) and the border color is a step darker than
+  the usual hairline. Use `border-2` for emphasis, such as a selected card.
+- **Flat.** Borders, never shadows. Floating elements (menus, dialogs) get a `border` and sit on `bg-surface`.
+
+## Signature details
+
+Use these the same way on every project. They're small on purpose; together they're the bd fingerprint.
+
+| Utility | Use for |
+| --- | --- |
+| `eyebrow` | Mono uppercase label above a page or section heading |
+| `section-num` | Index before a section title: `<span class="section-num">01</span> Services` |
+| `link` | Text links: thick brand underline that tightens on hover |
+| `press` | Every button and clickable control: spring on hover, slight shrink on press |
+| `ticks` | Brand corner ticks on the one key card of a page (pricing pick, featured case study) |
+| Footer mark | `BdMark` component: a corner-tick glyph and "built by bd" in the footer |
 
 ## Components (patterns, not a library)
 
 ```html
 <!-- Button (default size). Swap the last group for a variant below. -->
-<button class="inline-flex h-9 items-center justify-center gap-2 rounded-md px-4 font-medium text-sm whitespace-nowrap
-  transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50
+<button class="press inline-flex h-9 items-center justify-center gap-2 rounded-md px-4 font-medium text-sm
+  whitespace-nowrap disabled:pointer-events-none disabled:opacity-50
   bg-primary text-primary-foreground hover:bg-primary/90">
 <!--   secondary: bg-secondary text-secondary-foreground hover:bg-accent
        outline:   border border-input bg-background hover:bg-accent hover:text-accent-foreground
@@ -153,5 +180,6 @@ Once a pattern shows up a third time, turn it into a component.
 
 ## Motion
 
-- Short and subtle: `transition-colors duration-150` for hovers, ≤ 300ms for anything larger.
-- Wrap non-essential animation in `motion-safe:`.
+- **Snappy.** Interactions use `ease-spring` (a slight overshoot) at 150 to 250ms; `press` already does this for
+  controls. Entrances use `ease-out-expo` at up to 400ms.
+- Wrap non-essential animation in `motion-safe:`. `press` turns its scale off under reduced motion by itself.

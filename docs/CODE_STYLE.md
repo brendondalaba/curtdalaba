@@ -50,7 +50,7 @@ src/
   app/ or pages/   routes only; keep them thin
   components/      reusable UI
   lib/             framework-agnostic helpers, data access, utils
-  styles/          tokens.css (+ global.css in Astro)
+  styles/          tokens.css, signature.css (+ global.css in Astro)
 docs/              CODE_STYLE.md, DESIGN.md, plus project notes
 ```
 

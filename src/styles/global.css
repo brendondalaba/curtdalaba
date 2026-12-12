@@ -2,6 +2,7 @@
 @import "@fontsource-variable/jetbrains-mono";
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./signature.css";
 
 :root {
   --bd-font-sans: "Inter Variable";

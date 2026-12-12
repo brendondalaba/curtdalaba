@@ -1,7 +1,7 @@
 // Shared class strings for the bd-style patterns in docs/DESIGN.md.
 
 const button =
-  "inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 font-medium text-sm transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 font-medium text-sm press disabled:pointer-events-none disabled:opacity-50";
 
 export const buttonPrimary = `${button} bg-primary text-primary-foreground hover:bg-primary/90 aria-disabled:pointer-events-none aria-disabled:opacity-50`;
 
