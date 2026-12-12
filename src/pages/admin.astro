@@ -155,7 +155,7 @@ const joined = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
 ---
 
 <AppLayout title="Admin">
-  <h1 class="font-semibold text-2xl tracking-tight">Admin</h1>
+  <h1 class="font-semibold text-3xl">Admin</h1>
 
   {
     (error || notice) && (
@@ -169,7 +169,7 @@ const joined = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
   {
     resetLink && (
       <section
-        class={`${cardClass} mt-6 border-primary`}
+        class={`${cardClass} ticks mt-6 border-2 border-primary`}
         aria-labelledby="reset-heading"
       >
         <h2 id="reset-heading" class="font-semibold leading-none">
@@ -261,7 +261,7 @@ const joined = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
                     <span class="block font-medium">
                       {sermon.title}
                       {sermon.featured === 1 && (
-                        <span class="ml-2 rounded-full bg-accent px-2 py-0.5 font-medium text-accent-foreground text-xs">
+                        <span class="ml-2 rounded-md bg-accent px-2 py-0.5 font-medium text-accent-foreground text-xs">
                           Featured
                         </span>
                       )}
@@ -375,7 +375,7 @@ const joined = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
                 <p class="font-medium">
                   {member.full_name ?? member.email}
                   {member.is_admin === 1 && (
-                    <span class="ml-2 rounded-full bg-accent px-2 py-0.5 font-medium text-accent-foreground text-xs">
+                    <span class="ml-2 rounded-md bg-accent px-2 py-0.5 font-medium text-accent-foreground text-xs">
                       Admin
                     </span>
                   )}
